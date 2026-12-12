@@ -48,9 +48,7 @@ def covreport(session: nox.Session) -> None:
     session.run("coverage", "report", *session.posargs)
 
 
-@nox.session(
-    python=(MAX_PYTHON, MIN_PYTHON), default=False, tags=["lint", "verify", "typing"]
-)
+@nox.session(python=(MAX_PYTHON, MIN_PYTHON), default=False, tags=["lint", "verify"])
 def mypy(session: nox.Session) -> None:
     """Run mypy type checking."""
     session.install("mypy")
@@ -58,7 +56,7 @@ def mypy(session: nox.Session) -> None:
     session.run("mypy", "src/", *session.posargs)
 
 
-@nox.session(python=MAX_PYTHON, default=False, tags=["verify", "checkdist"])
+@nox.session(python=MAX_PYTHON, default=False, tags=["verify"])
 def checkdists(session: nox.Session) -> None:
     """Check distribution data."""
     session.install("check-sdist", *nox.project.dependency_groups(PYPROJECT, "publish"))
