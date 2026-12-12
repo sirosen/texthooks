@@ -1,5 +1,5 @@
 [flake8]
-exclude = .git,__pycache__,.venv,.tox
+exclude = .git,__pycache__,.venv
 
 # black-compatible flake8 config
 max-line-length = 80

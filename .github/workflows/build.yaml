@@ -14,26 +14,7 @@ jobs:
             runner: macos-latest
           - name: Linux
             runner: ubuntu-latest
-        py: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
-        toxenv:
-          - name: "test"
-            value: "test-py"
-        include:
-          - os:
-              name: Linux
-              runner: ubuntu-latest
-            py: '3.15'
-            toxenv:
-              name: "mypy"
-              value: "mypy"
-          - os:
-              name: Linux
-              runner: ubuntu-latest
-            py: '3.15'
-            toxenv:
-              name: "check-package-build"
-              value: "twine-check"
-    name: "${{ matrix.toxenv.name }} (${{ matrix.os.name }}, py${{ matrix.py }})"
+    name: "test / ${{ matrix.os.name }}"
     runs-on: ${{ matrix.os.runner }}
     steps:
       - parallel:
@@ -42,16 +23,13 @@ jobs:
             persist-credentials: false
         - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
           with:
-            python-version: ${{ matrix.py }}
+            python-version: |
+              3.10
+              3.11
+              3.12
+              3.13
+              3.14
+              3.15
         - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: uv tool install tox --with tox-uv
-      - name: cache tox virtualenvs
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .tox
-          key: >
-            toxenv=${{ matrix.toxenv.value }}
-            os=${{ runner.os }}
-            python=${{ steps.setup-python.outputs.python-version }}
-            hash=${{ hashFiles('.github/workflows/build.yaml', 'pyproject.toml', 'tox.ini') }}
-      - run: tox run -e "${{ matrix.toxenv.value }}"
+      - run: uv tool install nox
+      - run: nox -t "verify"

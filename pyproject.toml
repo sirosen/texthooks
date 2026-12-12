@@ -56,9 +56,13 @@ publish = ["twine", "build"]
 # --- build backend configuration
 
 [tool.flit.sdist]
-include = ["LICENSE.txt", "tests/*.py", "tox.ini"]
+include = ["LICENSE.txt", "tests/**/*.py", "noxfile.py", "justfile", "scripts/*.py", ".flake8", ".pre-commit-config.yaml", ".pre-commit-hooks.yaml"]
+exclude = ["**/.*", "**/*.egg-info", "**/__pycache__"]
 
 # --- non-build tool configs
+
+[tool.check-sdist]
+git-only = [".gitignore"]
 
 [tool.isort]
 profile = "black"
@@ -78,6 +82,7 @@ source = ["src/", "*/site-packages/"]
 
 [tool.coverage.report]
 show_missing = true
+skip_covered = true
 exclude_lines = [
     # the pragma to disable coverage
     "pragma: no cover",

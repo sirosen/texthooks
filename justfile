@@ -1,7 +1,6 @@
 set lazy
 
 version := `uvx mddj read version`
-default_py_minor_version := `python -c 'import sys;print(sys.version_info[1],end="")'`
 git_remote_name := `git rev-parse --abbrev-ref @{push} | cut -d '/' -f1`
 
 # show help
@@ -12,7 +11,7 @@ default:
 install:
     python -m venv --upgrade-deps .venv
     .venv/bin/pip install -e .
-    pre-commit install --install-hooks
+    prek install --install-hooks
 
 # run a command provided by the package
 run command *FLAGS:
@@ -21,23 +20,23 @@ run command *FLAGS:
 # run linters tools
 lint:
     prek run -a
-    tox r -e mypy
+    nox -t typing
 
-# run primary testsuite via tox
+# run primary testsuite
 test *FLAGS:
-    tox run -e test-py3.{{default_py_minor_version}} {{FLAGS}}
+    nox -t test {{FLAGS}}
 
-# run all of the standard tests via tox (in parallel)
-test-all *FLAGS:
-    tox run-parallel {{FLAGS}}
+# run all of the standard tests (in parallel)
+verify:
+    nox -j auto -t verify
 
 # tag and publish a release
 release:
     git tag -a "{{version}}" -m "v{{version}}"
     git push {{git_remote_name}} refs/tags/{{version}}
-    tox r -e publish-release
+    nox -s publish
 
 # cleanup caches and ephemeral files
 clean:
-    rm -rf dist *.egg-info .tox .venv
+    rm -rf dist *.egg-info .nox .venv
     find . -type d -name '__pycache__' -exec rm -r {} +
